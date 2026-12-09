@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>มีจดหมายมาส่งถึงเธอ</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500&family=Noto+Serif+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============ 🎨 ปรับสีตรงนี้ ============ */
+:root{
+  --bg1:#F1E4E8;      /* ชมพูหม่น */
+  --bg2:#E4E0EE;      /* ม่วงเทาอ่อน */
+  --bg3:#DDE8E0;      /* เขียวเซจอ่อน */
+  --paper:#FCF9F7;    /* กระดาษ */
+  --ink:#3B3243;
+  --muted:#76697F;
+  --line:#DDD3D8;
+  --accent:#A35A72;   /* ปุ่มหลัก */
+  --accent-ink:#FFFFFF;
+  --env:#F3D9E1;      /* ซองจดหมาย */
+  --env-dark:#E7BFCC;
+  --serif:'Noto Serif Thai','Sarabun',Georgia,serif;
+  --sans:'IBM Plex Sans Thai','Noto Sans Thai','Sarabun',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans);color:var(--ink);line-height:1.85;
+  background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%) fixed;
+  min-height:100vh;min-height:100dvh;
+  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  overflow-x:hidden;text-align:center;
+}
+.hidden{display:none!important}
+
+/* ---------- ซองจดหมาย ---------- */
+.envwrap{text-align:center;width:100%}
+.env{
+  position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:0 auto;border:0;padding:0;cursor:pointer;
+  background:var(--env);border-radius:6px;box-shadow:0 22px 40px -22px rgba(70,50,90,.5);
+  animation:bob 3.2s ease-in-out infinite;
+}
+.env::before{ /* ด้านหน้าซอง */
+  content:"";position:absolute;inset:0;border-radius:6px;
+  background:linear-gradient(to top right,transparent 49.5%,var(--env-dark) 50%) left/50% 100% no-repeat,
+             linear-gradient(to top left,transparent 49.5%,var(--env-dark) 50%) right/50% 100% no-repeat;
+  opacity:.55;
+}
+.flap{
+  position:absolute;left:0;right:0;top:0;height:56%;background:var(--env-dark);
+  clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;
+}
+.seal{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  background:var(--accent);color:#fff;display:grid;place-items:center;font-size:1.25rem;z-index:2;transition:opacity .3s}
+.env.open{animation:none}
+.env.open .flap{transform:rotateX(180deg)}
+.env.open .seal{opacity:0}
+.envhint{margin-top:26px;color:var(--muted);font-size:.98rem}
+.envhint b{display:block;font-family:var(--serif);font-weight:600;color:var(--ink);font-size:1.25rem;margin-bottom:2px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+
+/* ---------- จดหมาย ---------- */
+.letter{
+  width:min(540px,100%);margin-inline:auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  padding:clamp(30px,7vw,54px) clamp(24px,7vw,54px);
+  box-shadow:0 1px 0 #fff inset,0 24px 60px -28px rgba(70,50,90,.35);
+  animation:rise .8s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(34px) scale(.97)}}
+.photo{width:100%;max-height:240px;object-fit:cover;border-radius:4px;margin:0 auto 28px;display:block}
+.rule{width:44px;height:2px;background:var(--accent);margin:0 auto 24px;border:0}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.5rem,5.5vw,2rem);line-height:1.55;margin:0 0 16px;min-height:1.55em}
+.body{margin:0 0 14px;color:var(--muted);font-weight:300;font-size:1.03rem;min-height:1.85em}
+.ask{font-family:var(--serif);font-size:1.4rem;line-height:1.7;margin:26px 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:1.7em}
+.typing::after{content:"";display:inline-block;width:2px;height:1.05em;background:var(--accent);margin-left:2px;vertical-align:-.15em;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;opacity:0;transition:opacity .6s;pointer-events:none}
+.row.show{opacity:1;pointer-events:auto}
+button{font:inherit;font-weight:500;cursor:pointer;border-radius:6px;padding:13px 28px;transition:background .2s,transform .25s,border-color .2s}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#yes{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);transform-origin:center}
+#yes:hover{background:#8F4C63}
+#no{background:transparent;color:var(--muted);border:1px solid var(--line)}
+#no:hover{border-color:var(--muted)}
+.reply{min-height:2em;margin:18px 0 0;color:var(--muted);font-size:.97rem}
+.sign{margin:30px 0 0;color:var(--muted);font-size:.95rem;opacity:0;transition:opacity .8s}
+.sign.show{opacity:1}
+.sign b{display:block;font-family:var(--serif);font-weight:400;color:var(--ink);font-size:1.1rem}
+.counter{margin:10px 0 0;color:var(--accent);font-family:var(--serif);font-size:1.1rem}
+
+/* ---------- เพลงและเอฟเฟกต์ ---------- */
+.music{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:6;width:42px;height:42px;padding:0;border-radius:50%;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:1.1rem;line-height:1}
+.music.off{opacity:.5}
+audio.bgm{display:none}
+#yt{position:fixed;width:220px;height:220px;left:-400px;top:0;pointer-events:none}
+.fx{position:fixed;pointer-events:none;z-index:9}
+.spark{border-radius:50%;animation:spark .8s ease-out forwards}
+@keyframes spark{to{transform:translateY(14px) scale(.2);opacity:0}}
+.petal{top:-30px;border-radius:60% 40% 60% 40%;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--rot));opacity:.1}}
+.pop{top:100%;animation:pop ease-out forwards}
+@keyframes pop{to{transform:translate(var(--dx),-115vh) rotate(var(--rot));opacity:0}}
+@media (prefers-reduced-motion:reduce){.env{animation:none}.fx{display:none}.letter{animation:none}}
+</style>
+</head>
+<body>
+<button id="music" class="music off hidden" aria-label="เปิด/ปิดเพลง" title="เปิด/ปิดเพลง">♪</button>
+<div id="yt"></div>
+<!-- 🎵 เพลงประกอบ: src = ลิงก์ไฟล์จาก Google Drive (ต้องแชร์เป็น "ทุกคนที่มีลิงก์") ถ้าโหลดไม่ได้จะใช้ไฟล์ในเครื่องที่ data-fallback แทนอัตโนมัติ ลบ class="bgm" ออกถ้าอยากเห็นแถบควบคุมเสียง -->
+<audio id="bgm" class="bgm" src="https://drive.google.com/uc?export=download&id=159FRmMAwmaVFqPdP0hFiga7uMqCzptsY" data-fallback="song.mp3" controls loop preload="auto"></audio>
+
+<div class="envwrap" id="envwrap">
+  <button class="env" id="env" aria-label="แตะเพื่อเปิดจดหมาย"><span class="flap"></span><span class="seal">♥</span></button>
+  <p class="envhint"><b id="envTitle"></b><span id="envSub"></span></p>
+</div>
+
+<main class="letter hidden" id="letter">
+  <img id="photo" class="photo hidden" alt="">
+  <hr class="rule">
+  <h1 id="title"></h1>
+  <div id="bodies"></div>
+  <p id="ask" class="ask"></p>
+  <div class="row" id="row">
+    <button id="yes"></button>
+    <button id="no"></button>
+  </div>
+  <p id="reply" class="reply" aria-live="polite"></p>
+  <p class="sign" id="sign"><span id="signLead"></span><b id="signName"></b></p>
+</main>
+
+<script>
+/* ============ ✏️ แก้ข้อความตรงนี้ ============ */
+const CONFIG = {
+  toName:   "เธอ",                 // ชื่อ/คำเรียกคนที่จะถาม
+  fromName: "เรา",                 // ชื่อของคุณ
+  photo:    "",                    // ลิงก์รูป เช่น "us.jpg" (เว้นว่าง = ไม่แสดงรูป)
+  since:    "",                    // วันที่เริ่มคุยกัน เช่น "2026-03-14" (เว้นว่าง = ไม่แสดงจำนวนวัน)
+
+  envelopeTitle: "มีจดหมายถึง{to}",
+  envelopeHint:  "แตะซองเพื่อเปิดนะ",
+
+  title: "นี่ {to} มีเรื่องอยากบอกอ่ะ",
+  body: [
+    "ตั้งแต่ได้คุยกับ{to} วันไหนที่ได้คุยด้วย เรารู้สึกว่าวันนั้นมันดีขึ้นมานิดนึงเสมอเลย",
+    "เรากะจะพูดตรง ๆ ไม่อ้อมแล้วนะ เดี๋ยวจะเขินไปก่อน"
+  ],
+  question: "อยากเป็นแฟนกันไหม",
+
+  yesText: "ตกลง",
+  noText:  "ขอคิดก่อนนะ",
+  // ข้อความใต้ปุ่มทุกครั้งที่กดปุ่มที่สอง (ไล่ตามลำดับ ข้อสุดท้ายจะซ้ำ)
+  noReplies: [
+    "ได้เลย ไม่รีบ ค่อย ๆ คิด",
+    "ใจเย็น ๆ เรารอได้ แต่ใจเต้นแรงมากเลยตอนนี้",
+    "คิดนานแล้วนะ ใจเราแทบไม่ไหวละ",
+    "เอ๊ะ ปุ่มนั้นทำไมหนีไปไหนล่ะ",
+    "ปุ่มนั้นอาย เลยหนีไปแล้ว กดปุ่มสวย ๆ ตรงนี้ก็ได้นะ"
+  ],
+  noRunsAfter: 3,                  // กดครั้งที่เท่าไรแล้วปุ่มเริ่มหนี (ใส่ 99 = ไม่หนี)
+  yesGrowsPerNo: 0.1,              // ปุ่มตกลงใหญ่ขึ้นทุกครั้งที่กดปุ่มที่สอง
+
+  successTitle: "เย้ ขอบคุณนะ",
+  successBody:  "ดีใจมากกว่าที่คิดไว้อีก ต่อจากนี้ฝากตัวด้วยน้า",
+  counterText:  "คุยกันมา {n} วันแล้ว จากนี้ไปนับต่อด้วยกันนะ",
+
+  signLead: "จาก",
+  petalColors: ["#F2C6D3","#D9D3E6","#CFE1D5","#F6E3C8","#CBD9EE"],
+  hearts: ["🩷","💜","🤍","💛"],
+
+  // 🎵 เพลงประกอบ (ใส่เฉพาะ ID หลัง v= ในลิงก์ YouTube)
+    music: {
+    // ไฟล์เสียงตั้งที่แท็ก <audio id="bgm" src="..."> ด้านบนของหน้า
+    youtubeId: "",             // ใส่ ID YouTube ได้ถ้าลบแท็ก <audio> ออก (ใช้ได้เฉพาะเมื่อเว็บอยู่บนโฮสต์)
+    startAt: 0,                // เริ่มที่วินาทีที่เท่าไร
+    volume: 70                 // 0–100
+  }
+};
+/* ======================================== */
+
+const $ = id => document.getElementById(id);
+const fill = s => s.replace(/\{to\}/g, CONFIG.toName).replace(/\{from\}/g, CONFIG.fromName);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+let noCount = 0, skip = false;
+
+/* ---------- เปิดซอง + เล่นข้อความทีละตัว ---------- */
+$("envTitle").textContent = fill(CONFIG.envelopeTitle);
+$("envSub").textContent = CONFIG.envelopeHint;
+
+const seg = (() => {
+  try { const s = new Intl.Segmenter("th", {granularity:"grapheme"}); return t => [...s.segment(t)].map(x => x.segment); }
+  catch { return t => [...t]; }
+})();
+
+async function typeInto(el, text){
+  if (reduce || skip){ el.textContent = text; return; }
+  el.classList.add("typing");
+  for (const ch of seg(text)){
+    if (skip){ el.textContent = text; break; }
+    el.textContent += ch;
+    await sleep(ch === " " ? 18 : 32);
+  }
+  el.classList.remove("typing");
+}
+
+$("env").addEventListener("click", async () => {
+  $("env").classList.add("open");
+  startMusic();
+  await sleep(reduce ? 0 : 750);
+  $("envwrap").classList.add("hidden");
+  $("letter").classList.remove("hidden");
+  if (CONFIG.photo){ $("photo").src = CONFIG.photo; $("photo").classList.remove("hidden"); }
+  $("signLead").textContent = CONFIG.signLead;
+  $("signName").textContent = CONFIG.fromName;
+  $("yes").textContent = CONFIG.yesText;
+  $("no").textContent = CONFIG.noText;
+  $("letter").addEventListener("pointerdown", () => { skip = true; }, {once:true});
+
+  await typeInto($("title"), fill(CONFIG.title));
+  await sleep(skip ? 0 : 300);
+  for (const t of CONFIG.body){
+    const p = document.createElement("p"); p.className = "body"; $("bodies").appendChild(p);
+    await typeInto(p, fill(t));
+    await sleep(skip ? 0 : 350);
+  }
+  await typeInto($("ask"), fill(CONFIG.question));
+  $("row").classList.add("show");
+  $("sign").classList.add("show");
+});
+
+/* ---------- ปุ่มที่สอง ---------- */
+function growYes(){
+  const k = Math.min(1 + noCount * CONFIG.yesGrowsPerNo, 1.55);
+  $("yes").style.transform = "scale(" + k + ")";
+  $("row").style.gap = (14 + (k - 1) * 40) + "px";
+}
+function moveNo(){
+  const b = $("no"), r = b.getBoundingClientRect();
+  b.style.position = "fixed"; b.style.zIndex = 8;
+  b.style.left = rand(12, innerWidth - r.width - 12) + "px";
+  b.style.top  = rand(12, innerHeight - r.height - 12) + "px";
+}
+function nope(){
+  const list = CONFIG.noReplies;
+  $("reply").textContent = fill(list[Math.min(noCount, list.length - 1)]);
+  noCount++;
+  growYes();
+  if (noCount >= CONFIG.noRunsAfter) moveNo();
+}
+$("no").addEventListener("click", nope);
+$("no").addEventListener("mouseenter", () => { if (noCount >= CONFIG.noRunsAfter) moveNo(); });
+$("no").addEventListener("touchstart", e => { if (noCount >= CONFIG.noRunsAfter){ e.preventDefault(); nope(); } }, {passive:false});
+
+/* ---------- ตอบตกลง ---------- */
+function fx(css, text){
+  const d = document.createElement("div");
+  d.className = "fx " + css.cls; d.style.cssText = css.style; if (text) d.textContent = text;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 12000);
+}
+function celebrate(){
+  for (let i = 0; i < 30; i++){
+    const s = rand(10, 22);
+    fx({cls:"petal", style:`left:${rand(0,100)}vw;width:${s}px;height:${s*1.3}px;background:${CONFIG.petalColors[i%5]};--dx:${rand(-80,80)}px;--rot:${rand(120,540)}deg;animation-duration:${rand(5,9)}s;animation-delay:${rand(0,2)}s`});
+  }
+  for (let i = 0; i < 22; i++){
+    fx({cls:"pop", style:`left:${rand(5,95)}vw;font-size:${rand(18,36)}px;--dx:${rand(-60,60)}px;--rot:${rand(-40,40)}deg;animation-duration:${rand(2.6,5)}s;animation-delay:${rand(0,1.4)}s`}, CONFIG.hearts[i % CONFIG.hearts.length]);
+  }
+}
+$("yes").addEventListener("click", () => {
+  const n = CONFIG.since ? Math.floor((Date.now() - new Date(CONFIG.since)) / 864e5) : null;
+  $("title").textContent = fill(CONFIG.successTitle);
+  $("bodies").innerHTML = "";
+  const p = document.createElement("p"); p.className = "body"; p.textContent = fill(CONFIG.successBody);
+  $("bodies").appendChild(p);
+  if (n !== null && n > 0){
+    const c = document.createElement("p"); c.className = "counter";
+    c.textContent = CONFIG.counterText.replace("{n}", n); $("bodies").appendChild(c);
+  }
+  ["ask","row","reply"].forEach(id => $(id).classList.add("hidden"));
+  $("no").style.position = "static";
+  celebrate();
+});
+
+/* ---------- ประกายตามเมาส์/นิ้ว ---------- */
+if (!reduce){
+  let last = 0;
+  addEventListener("pointermove", e => {
+    const now = performance.now(); if (now - last < 55) return; last = now;
+    const s = rand(5, 9);
+    fx({cls:"spark", style:`left:${e.clientX}px;top:${e.clientY}px;width:${s}px;height:${s}px;background:${CONFIG.petalColors[Math.floor(rand(0,5))]}`});
+  });
+}
+
+/* ---------- 🎵 เพลง ---------- */
+const M = CONFIG.music || {};
+let audio = null, player = null, playerReady = false, playing = false, userPaused = false;
+const musicBtn = $("music");
+
+function setPlaying(v){ playing = v; musicBtn.classList.toggle("off", !v); if (v) removeUnlock(); }
+function musicError(msg){ musicBtn.textContent = "!"; musicBtn.title = msg; console.warn(msg); }
+
+function startMusic(){
+  if (audio){ audio.play().then(() => setPlaying(true)).catch(() => {}); }
+  else if (playerReady){ player.playVideo(); }
+}
+function stopMusic(){
+  if (audio) audio.pause(); else if (playerReady) player.pauseVideo();
+  setPlaying(false);
+}
+musicBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  if (playing){ userPaused = true; stopMusic(); } else { userPaused = false; startMusic(); }
+});
+
+/* พยายามเริ่มทันทีที่เปิดหน้า ถ้าเบราว์เซอร์บล็อก จะเริ่มตอนแตะ/กดครั้งแรก */
+const unlockEvents = ["pointerdown","touchstart","keydown"];
+function unlock(){ if (!playing && !userPaused) startMusic(); }
+function removeUnlock(){ unlockEvents.forEach(ev => document.removeEventListener(ev, unlock, true)); }
+unlockEvents.forEach(ev => document.addEventListener(ev, unlock, true));
+
+const bgm = $("bgm");
+if (bgm && bgm.getAttribute("src")){
+  musicBtn.classList.remove("hidden");
+  audio = bgm;
+  audio.loop = true; audio.volume = (M.volume ?? 70) / 100;
+  if (M.startAt) audio.addEventListener("loadedmetadata", () => { audio.currentTime = M.startAt; }, {once:true});
+  audio.addEventListener("error", () => {
+    const fb = bgm.dataset.fallback;
+    if (fb && bgm.getAttribute("src") !== fb){
+      console.warn("โหลดเพลงจาก Drive ไม่ได้ ใช้ไฟล์ในเครื่องแทน:", fb);
+      bgm.src = fb; bgm.load();
+      if (!userPaused) startMusic();
+    } else {
+      musicError("หาไฟล์เสียงไม่เจอ: " + bgm.getAttribute("src"));
+    }
+  });
+  startMusic();
+} else if (M.youtubeId){
+  musicBtn.classList.remove("hidden");
+  if (location.protocol === "file:"){
+    musicError("เปิดแบบไฟล์ในเครื่อง YouTube เล่นไม่ได้ ให้ใช้แท็ก <audio src=...> แทน");
+  } else {
+    const t = document.createElement("script"); t.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(t);
+  }
+}
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player("yt", {
+    width:"200", height:"200", videoId:M.youtubeId,
+    playerVars:{ playsinline:1, controls:0, loop:1, playlist:M.youtubeId, start:M.startAt || 0, rel:0, autoplay:1 },
+    events:{
+      onReady(){ playerReady = true; player.setVolume(M.volume ?? 70); startMusic(); },
+      onStateChange(e){ if (e.data === 1) setPlaying(true); else if (e.data === 2) setPlaying(false); },
+      onError(e){ musicError("เล่นเพลงไม่ได้ (รหัส " + e.data + ")"); }
+    }
+  });
+};
+</script>
+</body>
+</html>
